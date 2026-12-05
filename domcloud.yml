@@ -1,0 +1,72 @@
+# =====================================================================
+#  Ferretería El Roble — receta de despliegue para DOM Cloud
+#
+#  Esta receta:
+#    1. Clona el repositorio de GitHub en public_html.
+#    2. Activa PHP 8.3 y MariaDB (crea la base de datos del sitio).
+#    3. Importa db.sql (tablas + datos demo).
+#    4. Genera conexion.php con las credenciales reales del servidor.
+#    5. Activa HTTPS.
+#
+#  Se puede pegar en la pantalla "Custom Template" al crear el sitio,
+#  o ejecutar después desde la pestaña "Deploy" del panel.
+# =====================================================================
+
+source: https://github.com/david05-cmd/extraordinario
+
+features:
+  - php 8.3
+  - mysql
+  - ssl
+  - fix
+
+nginx:
+  root: public_html
+  fastcgi: "on"
+
+commands:
+  # Esquema + datos demo. Es idempotente: CREATE TABLE IF NOT EXISTS
+  # e INSERT IGNORE, así que se puede repetir sin duplicar registros.
+  - MYSQL_PWD="$MYPASSWD" mysql --default-character-set=utf8mb4 --user="$USERNAME" "$DATABASE" < db.sql
+
+  # conexion.php no está en el repositorio (está en .gitignore).
+  # El contenido se escribe tal cual, sin que el shell lo interprete.
+  - filename: conexion.php
+    content: |
+      <?php
+      /**
+       * conexion.php — generado automáticamente por DOM Cloud.
+       * Las credenciales se rellenan en el paso siguiente.
+       */
+      define('DB_HOST', 'localhost');
+      define('DB_PUERTO', 3306);
+      define('DB_USUARIO', __DB_USUARIO__);
+      define('DB_PASSWORD', __DB_PASSWORD__);
+      define('DB_NOMBRE', __DB_NOMBRE__);
+
+      mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+      try {
+          $conexion = new mysqli(DB_HOST, DB_USUARIO, DB_PASSWORD, DB_NOMBRE, DB_PUERTO);
+          $conexion->set_charset('utf8mb4');
+      } catch (mysqli_sql_exception $error) {
+          http_response_code(500);
+          exit('No se pudo conectar con la base de datos. Revisa tu archivo conexion.php.');
+      }
+
+  # Sustituye los marcadores por las variables que DOM Cloud exporta
+  # ($USERNAME, $MYPASSWD y $DATABASE). Se hace con un script PHP auxiliar
+  # para no pelear con comillas ni con caracteres especiales del password.
+  - filename: _setup_conexion.php
+    content: |
+      <?php
+      $archivo = __DIR__ . '/conexion.php';
+      $texto = file_get_contents($archivo);
+      $texto = strtr($texto, [
+          '__DB_USUARIO__'  => var_export(getenv('USERNAME'), true),
+          '__DB_PASSWORD__' => var_export(getenv('MYPASSWD'), true),
+          '__DB_NOMBRE__'   => var_export(getenv('DATABASE'), true),
+      ]);
+      file_put_contents($archivo, $texto);
+      @unlink(__FILE__);
+  - php _setup_conexion.php
