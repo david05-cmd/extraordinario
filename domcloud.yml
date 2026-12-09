@@ -23,6 +23,12 @@ features:
 nginx:
   root: public_html
   fastcgi: "on"
+  locations:
+    - match: /
+      try_files: $uri $uri/ /index.php$is_args$args
+    # No exponer metadatos del repo, el volcado SQL ni la configuración.
+    - match: '~ ^/(?:\.git|\.user\.ini|expediente|partes|db\.sql|README\.md|domcloud\.yml|conexion\.(?:php|ejemplo\.php))(?:/|$)'
+      return: "404"
 
 commands:
   # Esquema + datos demo. Es idempotente: CREATE TABLE IF NOT EXISTS

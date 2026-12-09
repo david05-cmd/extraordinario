@@ -26,6 +26,15 @@ function e($texto): string
     return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Escapa los comodines de LIKE (% y _) para que se busquen como texto.
+ * MySQL usa la barra invertida como carácter de escape por defecto.
+ */
+function like_escapar(string $texto): string
+{
+    return addcslashes($texto, '%_\\');
+}
+
 /** Redirige y detiene el script (evita que se siga ejecutando código). */
 function redirigir(string $ruta): void
 {

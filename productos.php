@@ -61,7 +61,7 @@ $valores = [$uid];
 
 if ($q !== '') {
     $condiciones[] = '(p.nombre LIKE ? OR p.sku LIKE ? OR p.descripcion LIKE ?)';
-    $like = '%' . $q . '%';
+    $like = '%' . like_escapar($q) . '%';
     $tipos .= 'sss';
     $valores[] = $like;
     $valores[] = $like;
