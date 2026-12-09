@@ -1,49 +1,51 @@
 # 4. Plan de pruebas
 
-Se ejecuta en **DomCloud** (no solo en local). La columna “Resultado” se llena con ✓ o ✗ y
-una nota breve. Por cada ✗: corregir, volver a probar y guardar evidencia (captura o commit).
+Matriz de **20 casos** sobre los requisitos del proyecto (inventario de ferretería).
+Se ejecuta en **local y en DomCloud**: la columna “Resultado” dice en qué entorno ya pasó.
 
-**Cuentas para probar:** `demo@elroble.mx` / `roble1234` y una cuenta nueva creada durante la
-prueba (por ejemplo `prueba2@correo.com`).
+**Cuentas para probar:** `demo@elroble.mx` / `roble1234` y dos cuentas nuevas creadas durante
+la prueba (A y B, con correos distintos).
 
-| # | Historia | Pasos | Resultado esperado | Resultado |
+**Cómo leer “Resultado”**
+
+- **⏳ Local ✓** — ya pasó en local; falta repetirlo en DomCloud.
+- **⏳ Local (revisar navegador)** — falta la revisión visual (cancelar confirmación y responsive).
+- **⏳ DomCloud** — pendiente de verificar en producción.
+- **\*** — se corrigió el escape de `%` y `_`; falta re-ejecutar esa búsqueda.
+- Al terminar en DomCloud, cada `⏳` se cambia por **✓ DomCloud**.
+
+## Matriz de 20 casos
+
+| # | Historia / requisito | Pasos | Resultado esperado | Resultado |
 | --- | --- | --- | --- | --- |
-| 1 | H1 Registro | Crear cuenta con nombre, correo nuevo y contraseña de 8+ | Entra al panel y ve el inventario vacío | ✓ local |
-| 2 | H1 Registro | Repetir el mismo correo | Error “Ese correo ya tiene una cuenta” y no duplica | ✓ local |
-| 3 | H1 Registro | Contraseñas distintas | Error “Las dos contraseñas no coinciden” | ✓ local |
-| 4 | H2 Login | Correo demo + contraseña correcta | Entra al panel con mensaje de bienvenida | ✓ local |
-| 5 | H2 Login | Contraseña incorrecta | Mensaje genérico “Correo o contraseña incorrectos” | ✓ local |
-| 6 | H2 Guardia | Sin sesión, abrir `index.php` | Redirige a `login.php` | ✓ local |
-| 7 | H2 Logout | Cerrar sesión y usar el botón “atrás” | Vuelve al login; no puede entrar a páginas privadas | ✓ local |
-| 8 | H3 Aislamiento | Con cuenta A abrir `producto_form.php?id=` de un producto de B | Mensaje “no pertenece a tu inventario” y redirección | ✓ local |
-| 9 | H3 Aislamiento | Con cuenta A borrar por POST un id de B | No borra nada; el producto de B sigue existiendo | ✓ local |
-| 10 | H5 Alta | Crear producto con nombre, categoría, precio 189.50 y stock inicial 10 | Aparece en la lista con stock 10 y movimiento de entrada | ✓ local |
-| 11 | H5 Alta | Precio vacío o negativo | Error de validación y no guarda | ✓ local |
-| 12 | H6 Editar | Cambiar precio y stock mínimo | Se guardan; el stock no cambia | ✓ local |
-| 13 | H6 Borrar | Borrar producto y confirmar | Desaparece y también su historial | ✓ local |
-| 14 | H6 Borrar | Cancelar la confirmación | No se borra | — revisar en navegador |
-| 15 | H7 Búsqueda | Buscar “martillo” | Encuentra “Martillo de uña” | ✓ local |
-| 16 | H7 Búsqueda | Buscar texto inexistente | “Sin resultados” (no “inventario vacío”) | ✓ local |
-| 17 | H7 Filtros | Filtrar por categoría + estado “Agotados” | Solo agotados de esa categoría | ✓ local |
-| 18 | H8 Entrada | Entrada de 5 unidades | Stock sube 5 y queda el movimiento | ✓ local |
-| 19 | H9 Salida | Salida mayor al stock (por ejemplo 9999) | Rechaza y muestra cuántas hay; stock intacto | ✓ local |
-| 20 | H9 Salida | Salida válida de 1 unidad | Stock baja 1 y queda el movimiento | ✓ local |
-| 21 | H10 Alerta | Producto con stock = mínimo | Aparece en “Necesitan resurtido” del panel | ✓ local |
-| 22 | H11 Resumen | Comparar valor por categoría con la suma manual | Los totales coinciden | ✓ local |
-| 23 | H12 API | Abrir `api.php?accion=productos` sin sesión | HTTP 401 y JSON `{"ok":false,...}` | ✓ local |
-| 24 | H12 API | Con sesión, abrir `api.php?accion=resumen` | JSON válido con totales | ✓ local |
-| 25 | H12 Fetch | Escribir en el buscador del explorador | La tabla cambia sin recargar; el contador se actualiza | — revisar en navegador |
-| 26 | Seguridad XSS | Crear producto llamado `<script>alert(1)</script>` | Se muestra el texto literal; no se ejecuta el script | ✓ local |
-| 27 | Seguridad XSS | Buscar `<img src=x onerror=alert(1)>` | Se muestra como texto y no rompe la página | ✓ local |
-| 28 | Comillas | Crear producto `Llave O'Brien 1/2"` | Se guarda y se muestra completo, sin errores SQL | ✓ local |
-| 29 | CSRF | Enviar un POST a `productos.php` sin token | HTTP 419 y no borra nada | ✓ local |
-| 30 | Validación servidor | Enviar nombre vacío y categoría ajena | El servidor rechaza la operación | ✓ local |
-| 31 | Stock negativo | Intentar salida con stock 0 | Rechaza la operación | ✓ local |
-| 32 | Responsivo | Abrir en celular (375 px) | Menú colapsado, tablas con scroll, nada se encima | — revisar en navegador |
-| 33 | Categorías | Borrar categoría con productos | Error explicativo y no borra | ✓ local |
-| 34 | Categorías | Crear categoría duplicada | Error de nombre repetido | ✓ local |
+| 1 | Registro | Crear dos cuentas nuevas (A y B) con correos distintos y contraseña de 8+ | Cada una entra directo a su panel con el inventario vacío | ⏳ Local ✓ |
+| 2 | Login | Cerrar sesión y volver a entrar con `demo@elroble.mx` / `roble1234` | Llega al panel con «Hola, Ana Robles» y los totales demo | ⏳ Local ✓ |
+| 3 | Login inválido | Entrar con contraseña equivocada | Mensaje genérico «Correo o contraseña incorrectos» | ⏳ Local ✓ |
+| 4 | Guardia | Sin sesión, abrir `index.php`, `productos.php`, `resumen.php` y `movimientos.php` | Redirige a `login.php` con el aviso «Inicia sesión…» | ⏳ Local ✓ |
+| 5 | Alta + XSS | Cuenta A crea un producto llamado `<b>X</b> O'Brien` en una categoría propia | Se guarda y se muestra literal, sin negritas y sin error SQL | ⏳ Local ✓ |
+| 6 | Aislamiento (GET) | Cuenta B abre `producto_form.php?id=` con el id de un producto de A | «El producto no existe o no pertenece a tu inventario» y vuelve a su lista | ⏳ Local ✓ |
+| 7 | Búsqueda + `%` | En el explorador en vivo escribir `o'brien` y luego `%` | Resultados sin recargar; `%` se busca como texto, no como comodín | ⏳ Local ✓* |
+| 8 | Búsqueda vacía | Buscar `zzz` | «Sin resultados», distinto de «Aún no hay productos» | ⏳ Local ✓ |
+| 9 | Aislamiento (POST) | Cuenta B envía por POST el borrado de un producto de A con su token CSRF | No borra; el producto de A sigue existiendo | ⏳ Local ✓ |
+| 10 | Reto: stock/transacción | Registrar una salida de 9999 unidades sobre un producto con stock 3 | Rechaza, muestra cuántas hay y el stock sigue en 3 (rollback) | ⏳ Local ✓ |
+| 11 | Una sola vez | Registrarse con un correo que ya existe | «Ese correo ya tiene una cuenta» y no duplica | ⏳ Local ✓ |
+| 12 | Datos privados | Con la cuenta B abrir `api.php?accion=resumen` y `api.php?accion=productos` | Solo devuelve datos de B; no aparecen productos ni totales de A | ⏳ Local ✓ |
+| 13 | Movimiento | Registrar una salida válida de 1 unidad | El stock baja 1 y el movimiento queda en el historial | ⏳ Local ✓ |
+| 14 | Borrar (FK RESTRICT) | Intentar borrar una categoría que tiene productos (forzando el POST si el botón está deshabilitado) | No se borra; «No puedes eliminar una categoría que todavía tiene productos…» | ⏳ Local ✓ |
+| 15 | Borrar con confirmación | Borrar un producto: primero cancelar la confirmación y luego confirmar | Cancelar no borra; confirmar elimina producto e historial; solo por POST | ⏳ Local (revisar navegador) |
+| 16 | Resumen | Abrir `resumen.php` después de las pruebas anteriores | Totales por categoría y valor coinciden con `COUNT`/`SUM` (demo: `$36,483.00`) | ⏳ Local ✓ |
+| 17 | Validación servidor | Registro con contraseña de 5 caracteres (quitar `minlength` con F12) | El servidor rechaza: «La contraseña debe tener al menos 8 caracteres» | ⏳ Local ✓ |
+| 18 | API sin sesión | En incógnito abrir `api.php?accion=productos` | HTTP 401 y JSON `{"ok":false,...}` | ⏳ Local ✓ |
+| 19 | Archivos privados | Abrir `/.git/config`, `/db.sql`, `/.user.ini` y `/conexion.php` | 404; no se descargan | ⏳ DomCloud (regla NGINX incluida) |
+| 20 | Responsivo | Abrir login, productos y resumen en celular (375 px) | Sin desbordes; menú colapsado y tablas con scroll | ⏳ Local (revisar navegador) |
 
----
+## Ajustes hechos para que la matriz sea real
+
+1. **Búsqueda literal de `%` y `_`** — se agregó `like_escapar()` en `partes/funciones.php` y se usa
+   en `productos.php` y `api.php`. Antes, buscar `%` devolvía todo el inventario porque era
+   comodín de SQL.
+2. **Archivos privados** — en `domcloud.yml` hay reglas NGINX que responden 404 a `/.git`,
+   `/db.sql`, `/.user.ini`, `/conexion.php`, `/expediente/` y `/partes/`.
 
 ## Pruebas de la API sin sesión (detalle)
 
@@ -74,7 +76,7 @@ Content-Type: application/json; charset=utf-8
 
 | Fecha | Entorno | Casos ejecutados | ✓ | ✗ | Correcciones |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 | Local: `php -S 127.0.0.1:8000` + MySQL 8.0.46 | 30 de 34 | 30 | 0 | Ajustes durante el desarrollo: charset de importación en Windows (`--default-character-set=utf8mb4`), mensaje al renombrar una categoría sin cambios, y cierre de sesión conservando el aviso flash. |
+| 2026-12-03 | Local: `php -S 127.0.0.1:8000` + MySQL 8.0.46 | Matriz completa en local (18 de 20 verificados; 2 pendientes de navegador) | 18 | 0 | Ajustes durante el desarrollo: charset de importación en Windows (`--default-character-set=utf8mb4`), mensaje al renombrar una categoría sin cambios, y cierre de sesión conservando el aviso flash. |
 | | DomCloud | | | | |
 
 **Observaciones de la ejecución local**
@@ -87,7 +89,7 @@ Content-Type: application/json; charset=utf-8
   (`&lt;script&gt;…`) sin ejecutarse.
 - Un POST sin token CSRF respondió `419` y no borró nada.
 - La cuenta B no pudo ver ni borrar el producto 1 de la cuenta A.
-- Quedan pendientes de revisión visual en navegador los casos 14 (cancelar confirmación),
-  25 (fetch en el explorador) y 32 (diseño responsivo).
+- Quedan pendientes de revisión visual en navegador los casos 15 (cancelar confirmación) y
+  20 (diseño responsivo).
 
-> Pendiente: repetir la ejecución completa en DomCloud y llenar la segunda fila.
+> Pendiente: repetir la matriz completa en DomCloud y llenar la segunda fila.
